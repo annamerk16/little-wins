@@ -93,8 +93,8 @@ model Win {
   photoBlobKey String?
   reflection String
   category   Category
-  latitude   Float
-  longitude  Float
+  latitude   Float?
+  longitude  Float?
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 

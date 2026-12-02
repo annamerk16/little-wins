@@ -95,11 +95,15 @@ expired, revoked, missing, and deleted-user sessions authenticate nobody.
 Development headers and identity flags cannot override the result. Auth
 storage outages produce a safe service error rather than a fabricated login.
 
-`/`, `/timeline`, `/map`, `/recap`, `/profile`, sandbox pages, and other
+`/`, `/timeline`, `/map`, `/profile`, sandbox pages, and other
 private pages check the session on the server
-and redirect signed-out users to `/login` with an allowlisted local return
-path. Both direct page requests and private server operations are protected;
-a middleware cookie-presence check is never the sole authorization gate.
+and redirect signed-out users to `/login` with the requested page as an
+allowlisted local return path, so signing in returns to that page. Both direct
+page requests and private server operations are protected.
+`apps/web/middleware.ts` passes the requested path to the private layout and
+sends visitors with no session cookie to login on in-app navigations (which
+re-render pages but not the shared layout). It is a convenience, never the
+authorization gate: the layout and every API route verify the session.
 Public pages are `/login` and `/register`; `/api/health` stays public and
 dependency-light. No new public landing page is introduced.
 

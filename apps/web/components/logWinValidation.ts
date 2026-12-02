@@ -13,10 +13,11 @@ export type LogWinDraft = {
   location: { latitude: number; longitude: number } | null;
 };
 
-export type LogWinField = "reflection" | "category" | "location";
+// Location is optional (docs/specs/wins/create.md), so it is never an invalid field.
+export type LogWinField = "reflection" | "category";
 export type FieldErrors = Partial<Record<LogWinField, string>>;
 
-const FIELD_ORDER: LogWinField[] = ["reflection", "category", "location"];
+const FIELD_ORDER: LogWinField[] = ["reflection", "category"];
 
 export function validateDraft(draft: LogWinDraft): FieldErrors {
   const errors: FieldErrors = {};
@@ -24,7 +25,6 @@ export function validateDraft(draft: LogWinDraft): FieldErrors {
   if (length === 0) errors.reflection = "Add a reflection";
   else if (length > MAX_REFLECTION) errors.reflection = "Keep it to 500 characters";
   if (draft.category === "") errors.category = "Pick a category";
-  if (draft.location === null) errors.location = "Add your location";
   return errors;
 }
 

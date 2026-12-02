@@ -80,7 +80,7 @@ authenticate the drill; see [the auth contract](../auth.md).
 
 ## Confirm dialog
 
-`apps/web/components/DeleteWinDialog.tsx` is the confirmation step before a win is deleted. It uses the native `<dialog>` element opened with `showModal()` (APG Dialog (Modal) pattern). A temporary demo lives at `/sandbox/delete-confirm` until the timeline imports it.
+`apps/web/components/DeleteWinDialog.tsx` is the confirmation step before a win is deleted. It uses the native `<dialog>` element opened with `showModal()` (APG Dialog (Modal) pattern). Each timeline card renders its own instance (see [timeline](timeline.md)), so the dialog's heading and description IDs come from `useId()` and stay unique on the page. Escape is ignored while a delete is in flight. A standalone demo lives at `/sandbox/delete-confirm`.
 
 | Key / action | Result |
 |---|---|

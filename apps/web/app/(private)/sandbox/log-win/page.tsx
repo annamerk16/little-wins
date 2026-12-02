@@ -1,4 +1,4 @@
-import LogWinDialog from "../../../components/LogWinDialog";
+import LogWinDialog from "../../../../components/LogWinDialog";
 
 export default function Page() {
   return (

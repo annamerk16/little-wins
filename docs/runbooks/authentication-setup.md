@@ -34,7 +34,7 @@ data passed. Live GitHub and keyboard checks remain pending.
    ```
 
    Without this pair the GitHub button is disabled and the password path still works. Never configure provider trust/account-linking to bypass an email conflict.
-7. In terminal two, run `pnpm dev:web`. This separate database/web startup also avoids the existing Windows quoting problem in the unrelated root `dev` command.
+7. In terminal two, run `pnpm dev:web`. This separate database/web startup also avoids the existing Windows quoting problem in the unrelated root `dev` command. On macOS/Linux, plain `pnpm dev` also works: `turbo.json` passes the auth, GitHub, storage, and database variables through to the dev tasks.
 8. Open `/register`, create an account with a valid email and a 12–128 character password, then sign in at `/login`. Registration's generic completion does not sign you in and does not disclose duplicate accounts.
 9. Refresh a private page. Confirm the same session user. Sign out, then request a private page again and confirm a login redirect; a wins API request without a valid cookie returns structured 401. Confirm another user's win returns 404 under your session.
 10. Try GitHub approval and denial, first/repeat login, and the same-email conflict with a password account. A conflict must not link or claim the existing user's data. Use non-sensitive test accounts; do not print provider/session tokens.
