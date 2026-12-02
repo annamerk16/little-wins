@@ -8,6 +8,7 @@ Let users view wins from one category or return to all their wins.
 
 ## Where it lives
 - apps/web/components/CategoryFilter.tsx
+- apps/web/components/WinsScreen.tsx (the `/timeline` screen)
 - apps/web/app/(private)/sandbox/category-filter/page.tsx
 - Existing GET /api/wins endpoint; see list.md.
 
@@ -24,6 +25,9 @@ It shows loading, empty, and error states, with a retry button
 after errors. Older requests cannot replace newer results.
 
 The existing API handles category validation and user scoping.
+
+The filter is also mounted on the `/timeline` screen, where it
+filters the vine timeline; see [timeline](timeline.md).
 
 ## Examples
 | Selection or condition | Result |
@@ -47,6 +51,5 @@ The component receives value and onChange props for reuse.
 No new dependencies, database changes, or homepage edits.
 
 ## Out of scope
-Connecting to the final timeline is coordinated separately
-with its owner. Creating wins, monthly recap, and real
+Creating wins, profile stats, and real
 authentication are separate features.

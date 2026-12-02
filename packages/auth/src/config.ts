@@ -87,8 +87,8 @@ export async function verifiedSession(auth: Authentication, headers: Headers) {
 }
 
 const PRIVATE_PATHS = new Set([
-  "/", "/timeline", "/map", "/recap", "/profile",
-  "/sandbox/timeline", "/sandbox/category-filter", "/sandbox/delete-confirm",
+  "/", "/timeline", "/map", "/profile",
+  "/sandbox/timeline", "/sandbox/category-filter", "/sandbox/delete-confirm", "/sandbox/log-win",
 ]);
 export function safeReturnPath(value: unknown): string {
   return typeof value === "string" && PRIVATE_PATHS.has(value) ? value : "/";

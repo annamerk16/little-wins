@@ -16,7 +16,8 @@ optional photo. A failed upload still leaves the reflection saved.
 - `apps/web/components/LogWinDialog.tsx` — form, geolocation, photo preview, and retry.
 - `apps/web/components/logWinValidation.ts` — pure, client-safe validation and error-message mapping used by the dialog.
 - `tests/web/log-win-validation.test.ts` — tests for the pure module.
-- `apps/web/app/sandbox/log-win/page.tsx` — temporary demo page until a real page imports the dialog.
+- `apps/web/components/WinsScreen.tsx` — mounts the dialog on the `/timeline` screen; see [timeline](timeline.md).
+- `apps/web/app/(private)/sandbox/log-win/page.tsx` — protected demo page for the dialog alone.
 - `apps/web/app/api/wins/[id]/photo/route.ts` — attaches and serves the photo.
 - `packages/domain/` — upload validation and user-scoped photo queries.
 - `packages/db/prisma/` — nullable blob key on the win.
@@ -25,7 +26,7 @@ optional photo. A failed upload still leaves the reflection saved.
 ## Behavior
 
 `POST /api/wins` validates the JSON body, creates a win owned by the current user, and returns `{ win }` with status 201.
-The client may only send `reflection`, `category`, `latitude`, `longitude`, and an optional `photoUrl`. `id`, `userId`, and timestamps are set by the server.
+The client may only send `reflection`, `category`, `latitude`, and `longitude`. Location is optional: send both coordinates or neither. Latitude must be between -90 and 90 and longitude between -180 and 180; one coordinate without the other is a 400 `VALIDATION`. A win without a location is stored with both coordinates `null`. Any other field, including `photoUrl`, is ignored. `id`, `userId`, and timestamps are set by the server; a photo is attached only through the photo endpoint below.
 Errors use `{ error: { code, message } }`.
 Authenticated writes require a matching Origin header; rejected origins get
 403 `BAD_ORIGIN`. Auth storage/configuration unavailability gets 503
@@ -35,7 +36,7 @@ Authenticated writes require a matching Origin header; rejected origins get
 
 | Path | Method | Input schema | Error codes | Scoped by |
 |---|---|---|---|---|
-| `/api/wins` | POST | `CreateWin`: `reflection` (1–500 chars, trimmed), `category` (`FITNESS`, `ACADEMIC`, `CAREER`, `PERSONAL`), `latitude` (number), `longitude` (number), `photoUrl` (optional URL) | 400 `BAD_JSON`, 400 `VALIDATION`, 401 `UNAUTHENTICATED`, 500 `INTERNAL_ERROR` | `userId` from `currentUserId()` |
+| `/api/wins` | POST | `CreateWin`: `reflection` (1–500 chars, trimmed), `category` (`FITNESS`, `ACADEMIC`, `CAREER`, `PERSONAL`), `latitude` (number, -90–90, optional), `longitude` (number, -180–180, optional; both or neither) | 400 `BAD_JSON`, 400 `VALIDATION`, 401 `UNAUTHENTICATED`, 500 `INTERNAL_ERROR` | `userId` from `currentUserId()` |
 
 ### Photo endpoints
 
@@ -45,8 +46,9 @@ saves the blob key on the win, and returns `204`. If the attachment already
 committed and the response was lost, a retry returns `204` with the photo intact.
 
 `GET /api/wins/:id/photo` serves the stored image to the owner. Win reads expose
-this route as `photoUrl` for a managed photo and retain the existing `photoUrl`
-value for wins without a managed photo.
+this route as `photoUrl` for a managed photo and `null` otherwise. A legacy `photoUrl`
+value stored on older wins is never returned, so no externally chosen image
+reaches the timeline.
 
 Both routes require a session and return `404` for unknown or foreign wins.
 A photo read returns `404` when the attachment or its blob is missing. Uploads
@@ -59,6 +61,7 @@ storage is unavailable, and `500` for unexpected failures.
 | Request or condition | Result |
 |---|---|
 | Valid body | 201, `{ win }` owned by the current user |
+| Valid body without `latitude`/`longitude` | 201, win with `latitude` and `longitude` `null` |
 | Body is not valid JSON | 400, `BAD_JSON` |
 | Missing or invalid field (for example `{}`) | 400, `VALIDATION` |
 | No resolved user ID | 401, `UNAUTHENTICATED` |
@@ -86,7 +89,9 @@ belong to that user; no demo-user fallback or client-supplied identity exists.
 Form decisions:
 
 - Location is acquired only on an explicit button press: an unprompted permission dialog on page load is hostile, and it makes the `LocationError` state reachable only by user action.
-- Latitude and longitude are required because `CreateWin` requires them; the form does not invent a default location.
+- The location request waits up to 30 s (a desktop's first fix can exceed 10 s) and reuses a fix up to 60 s old. Each failure (blocked, unavailable, timed out) gets its own message because each needs a different fix.
+- Location is optional. A win is about what happened, not where; requiring location locked out anyone whose device or browser could not share one. Wins without a location are not plotted on the [map](../map/map.md). The form never invents a default location.
+- Making the columns nullable is an append-only migration (`0004_optional_win_location.sql`); existing wins keep their coordinates.
 - Client validation exists for fast feedback only. The server's `CreateWin` result is authoritative, and a server `VALIDATION` error is shown rather than hidden.
 - The form uses the native `<dialog>` + `showModal()` pattern from [Delete win](delete.md) and opens over the page hosting it.
 - Closing the dialog (Cancel or Escape) discards the draft; a half-written reflection is not kept between openings.
@@ -106,15 +111,17 @@ Form decisions:
 
 ## Log a win dialog
 
+On `/timeline` the dialog is opened by its own "Log a win" button or by the timeline's empty state. When it closes after a win was saved (with or without its photo) it calls `onLogged`, and the timeline refetches.
+
 `LogWinDialog` renders a **Log a win** button. Pressing it opens a modal dialog (native `<dialog>`, `showModal()`) that holds the form for `POST /api/wins`. The dialog is named by its heading (`aria-labelledby`), focus moves to the Reflection field on open, Tab cycles inside it only, and Escape or **Cancel** closes it and returns focus to the trigger.
 
-The form requires **Reflection** (textarea, 1–500 characters after trimming), **Category** (select: Fitness, Academic, Career, Personal), and **Location** (set by a "Use my location" button that calls `navigator.geolocation.getCurrentPosition`). Location is never requested until the user presses that button. Once set, the button is replaced by a "Location added" card with an "Update location" action. The optional **Photo** picker accepts one image and shows a preview.
+The form requires **Reflection** (textarea, 1–500 characters after trimming), **Category** (select: Fitness, Academic, Career, Personal), and optionally **Location** (labelled "Location · optional", set by an "Add location" button that calls `navigator.geolocation.getCurrentPosition`). Location is never requested until the user presses that button. Once set, the button is replaced by a "Location added" card with "Update location" and "Remove location" actions. A location failure shows its message and "Try again" but never blocks saving. The optional **Photo** picker accepts one image and shows a preview.
 
 The reflection character counter sits below the textarea, aligned right, so it never overlaps entered text.
 
-Submit is blocked until reflection, category, and location are all valid. Reflection and category errors appear only on submit. Errors are linked to their field with `aria-describedby`, and the first invalid field receives focus on a blocked submit.
+Submit is blocked until reflection and category are valid. Reflection and category errors appear only on submit. Errors are linked to their field with `aria-describedby`, and the first invalid field receives focus on a blocked submit.
 
-**Save** sends `{ reflection, category, latitude, longitude }` as JSON. After
+**Save** sends `{ reflection, category }` as JSON, plus `latitude` and `longitude` when a location was added. After
 `201`, the dialog uses the returned win ID to upload the selected file, if any.
 During the initial save and photo upload, the dialog keeps the form in view,
 disables its inputs and actions, prevents dismissal, and shows “Saving…” or
@@ -143,11 +150,12 @@ stateDiagram-v2
 
     state Editing {
         [*] --> NoLocation
-        NoLocation --> Locating : press "Use my location"
+        NoLocation --> Locating : press "Add location"
         Locating --> HasLocation : position granted
         Locating --> LocationError : denied / unavailable / timeout
         LocationError --> Locating : press "Try again"
         HasLocation --> Locating : press "Update location"
+        HasLocation --> NoLocation : press "Remove location"
     }
 
     Editing --> Invalid : submit with invalid or missing field
@@ -174,8 +182,13 @@ stateDiagram-v2
 | Reflection empty or whitespace only; submit | `Invalid`; "Add a reflection" shown; focus on reflection; no request sent |
 | Reflection is exactly 500 characters | Accepted |
 | Reflection is 501 characters | `Invalid`; "Keep it to 500 characters" |
-| Submit before pressing "Use my location" | `Invalid`; "Add your location" shown; no request sent |
-| Geolocation permission denied | `LocationError`; message says location is required and offers "Try again"; reflection and category are untouched |
+| Submit without adding a location | Saves; the win has no location |
+| Location failed, then submit | Saves without a location; the failure message never blocks Save |
+| API body with only `latitude` | 400, `VALIDATION` |
+| API body with `latitude: 91` | 400, `VALIDATION` |
+| Geolocation permission denied | `LocationError`; message says access is blocked for this site and offers "Try again"; reflection and category are untouched |
+| Geolocation position unavailable | `LocationError`; message points to the system Location Services setting for this browser |
+| No position within 30 s | `LocationError`; message says finding the location took too long and offers "Try again" |
 | Server returns 400 `VALIDATION` | `Failed`; server message shown in `role="alert"`; dialog open; values kept |
 | Server returns 401 `UNAUTHENTICATED` | `Failed`; "Please sign in to log a win."; values kept |
 | Network error or 500 | `Failed`; generic "Couldn't save your win. Please try again."; values kept; resubmit allowed |
@@ -183,7 +196,7 @@ stateDiagram-v2
 | Photo upload fails after creation | File and preview stay visible. Retry uploads only to the saved win. Done keeps the win. |
 | Server rejects photo size or format | The dialog explains the rejection and offers another photo for the saved win. |
 
-Verify: run `pnpm exec vitest run tests/web/log-win-validation.test.ts`, which covers the validation rows (empty, whitespace, 500, 501, missing category, missing location) and the status-to-message mapping (400 shows the server message, 401, 500, network failure). The dialog, focus, and failure-keeps-values rows are verified by this drill, at `/sandbox/log-win` with `pnpm dev` running:
+Verify: run `pnpm exec vitest run tests/web/log-win-validation.test.ts`, which covers the validation rows (empty, whitespace, 500, 501, missing category, and that a missing location is valid) and the status-to-message mapping (400 shows the server message, 401, 500, network failure). The dialog, focus, and failure-keeps-values rows are verified by this drill, on `/timeline` (or `/sandbox/log-win`) with the local app running and signed in:
 
 1. Keyboard only: Enter on "Log a win", then use Tab and Shift+Tab to reach
    the photo picker, reflection, category, location, Cancel, and Save. Confirm

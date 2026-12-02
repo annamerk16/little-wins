@@ -146,10 +146,17 @@ describe("win photos", () => {
     expect(mocks.uploadAttachment).toHaveBeenCalledOnce();
   });
 
-  it("preserves an existing photo URL until a managed photo is attached", async () => {
-    const legacyUrl = "https://example.com/photo.png";
-    const win = await createWin("Legacy photo", legacyUrl);
-    expect(win.photoUrl).toBe(legacyUrl);
-    expect((await listWins()).find((entry: { id: string }) => entry.id === win.id).photoUrl).toBe(legacyUrl);
+  it("ignores a client-supplied photo URL and never exposes stored external URLs", async () => {
+    const externalUrl = "https://example.com/tracking.png";
+    const win = await createWin("Client tried to set a photo", externalUrl);
+    expect(win.photoUrl).toBeNull();
+    expect((await listWins()).find((entry: { id: string }) => entry.id === win.id).photoUrl).toBeNull();
+
+    const { prisma } = await import("../../packages/db/src/index");
+    expect((await prisma.win.findUnique({ where: { id: win.id } }))?.photoUrl).toBeNull();
+    const legacy = await prisma.win.create({ data: {
+      userId: owner, reflection: "Legacy row", category: "PERSONAL", latitude: 0, longitude: 0, photoUrl: externalUrl,
+    } });
+    expect((await listWins()).find((entry: { id: string }) => entry.id === legacy.id).photoUrl).toBeNull();
   });
 });

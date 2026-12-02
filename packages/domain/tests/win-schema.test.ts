@@ -44,4 +44,23 @@ describe("CreateWin schema", () => {
       }).success
     ).toBe(false);
   });
+
+  it("accepts a win without a location, as absent or null", () => {
+    const base = { reflection: "Finished my first 5k!", category: "FITNESS" };
+    expect(CreateWin.safeParse(base).success).toBe(true);
+    expect(CreateWin.safeParse({ ...base, latitude: null, longitude: null }).success).toBe(true);
+  });
+
+  it("rejects one coordinate without the other", () => {
+    const base = { reflection: "Finished my first 5k!", category: "FITNESS" };
+    expect(CreateWin.safeParse({ ...base, latitude: 40.7 }).success).toBe(false);
+    expect(CreateWin.safeParse({ ...base, longitude: -74 }).success).toBe(false);
+  });
+
+  it("rejects coordinates outside the globe and accepts the edges", () => {
+    const base = { reflection: "Finished my first 5k!", category: "FITNESS" };
+    expect(CreateWin.safeParse({ ...base, latitude: 91, longitude: 0 }).success).toBe(false);
+    expect(CreateWin.safeParse({ ...base, latitude: 0, longitude: -180.5 }).success).toBe(false);
+    expect(CreateWin.safeParse({ ...base, latitude: -90, longitude: 180 }).success).toBe(true);
+  });
 });

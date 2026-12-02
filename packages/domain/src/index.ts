@@ -12,11 +12,13 @@ export async function registrationEmailExists(email: string) {
 export const categorySchema = z.nativeEnum(Category);
 export type WinCategory = z.infer<typeof categorySchema>;
 
+// Only photos uploaded through the photo route are shown. The legacy `photoUrl`
+// column is never echoed, so no client-chosen external URL reaches the timeline.
 function publicWin<T extends { id: string; photoUrl: string | null; photoBlobKey: string | null }>({
   photoBlobKey,
   ...win
 }: T) {
-  return { ...win, photoUrl: photoBlobKey ? `/api/wins/${encodeURIComponent(win.id)}/photo` : win.photoUrl };
+  return { ...win, photoUrl: photoBlobKey ? `/api/wins/${encodeURIComponent(win.id)}/photo` : null };
 }
 
 export async function listWins(input: {
@@ -58,9 +60,12 @@ export async function attachWinPhoto(input: { userId: string; id: string; photoB
 export const CreateWin = z.object({
   reflection: z.string().trim().min(1, "Reflection is required").max(500, "Keep it under 500 characters"),
   category: categorySchema,
-  latitude: z.number(),
-  longitude: z.number(),
-  photoUrl: z.string().url().optional(),
+  // Location is optional: both coordinates or neither (null counts as absent).
+  latitude: z.number().min(-90, "Latitude must be between -90 and 90").max(90, "Latitude must be between -90 and 90").nullish(),
+  longitude: z.number().min(-180, "Longitude must be between -180 and 180").max(180, "Longitude must be between -180 and 180").nullish(),
+}).refine((win) => (win.latitude == null) === (win.longitude == null), {
+  message: "Send both latitude and longitude, or neither",
+  path: ["longitude"],
 });
 
 export type CreateWinInput = z.infer<typeof CreateWin>;
@@ -71,9 +76,8 @@ export async function createWin(input: { userId: string } & CreateWinInput) {
       userId: input.userId,
       reflection: input.reflection,
       category: input.category,
-      latitude: input.latitude,
-      longitude: input.longitude,
-      photoUrl: input.photoUrl,
+      latitude: input.latitude ?? null,
+      longitude: input.longitude ?? null,
     },
   });
   return publicWin(win);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useImperativeHandle, useRef, useState, type FormEvent, type Ref } from "react";
 import {
   CATEGORIES,
   MAX_REFLECTION,
@@ -14,17 +14,27 @@ import {
 
 type LocationState = "idle" | "locating" | "granted" | "error";
 
-const LOCATION_OPTIONS: PositionOptions = { timeout: 10_000, maximumAge: 60_000 };
+// A Mac's first fix can take well over 10 s; give it time before reporting a timeout.
+const LOCATION_OPTIONS: PositionOptions = { timeout: 30_000, maximumAge: 60_000 };
 
 const EMPTY: LogWinDraft = { reflection: "", category: "", location: null };
 const NO_TOUCHED: Record<LogWinField, boolean> = {
   reflection: false,
   category: false,
-  location: false,
 };
 
-export default function LogWinDialog() {
+export type LogWinDialogHandle = { open: () => void };
+
+type Props = {
+  // Called once the dialog closes after a win was saved (photo uploaded or not).
+  onLogged?: () => void;
+  // Lets another control, such as the timeline's empty state, open the dialog.
+  ref?: Ref<LogWinDialogHandle>;
+};
+
+export default function LogWinDialog({ onLogged, ref }: Props) {
   const ids = useId();
+  const savedRef = useRef(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const reflectionRef = useRef<HTMLTextAreaElement>(null);
   const categoryRef = useRef<HTMLSelectElement>(null);
@@ -74,6 +84,8 @@ export default function LogWinDialog() {
     dialogRef.current?.showModal();
   }
 
+  useImperativeHandle(ref, () => ({ open }));
+
   function close() {
     dialogRef.current?.close();
   }
@@ -89,6 +101,10 @@ export default function LogWinDialog() {
     setSavedWin(null);
     setUploadError(null);
     locateRequestRef.current += 1; // a late geolocation answer must not refill the reset draft
+    if (savedRef.current) {
+      savedRef.current = false;
+      onLogged?.();
+    }
   }
 
   function edit(change: Partial<LogWinDraft>) {
@@ -98,7 +114,7 @@ export default function LogWinDialog() {
 
   function locate() {
     if (!navigator.geolocation) {
-      setLocationMessage("This browser can't share your location. Location is required to log a win.");
+      setLocationMessage("This browser can't share your location. You can save without one.");
       setLocationState("error");
       return;
     }
@@ -117,10 +133,13 @@ export default function LogWinDialog() {
       },
       (failure) => {
         if (request !== locateRequestRef.current) return;
+        // Each cause needs a different fix, so say which one happened.
         setLocationMessage(
           failure.code === failure.PERMISSION_DENIED
-            ? "Location access is blocked. Allow it for this site, then try again. Location is required to log a win."
-            : "Couldn't get your location. Try again. Location is required to log a win.",
+            ? "Location access is blocked. Allow it for this site and try again, or save without a location."
+            : failure.code === failure.TIMEOUT
+              ? "Finding your location took too long. Try again, or save without a location."
+              : "Your device couldn't find your location. Check that Location Services is on for this browser in your system settings, or save without a location.",
         );
         setLocationState("error");
       },
@@ -128,8 +147,16 @@ export default function LogWinDialog() {
     );
   }
 
+  function removeLocation() {
+    locateRequestRef.current += 1; // ignore a lookup still in flight
+    edit({ location: null });
+    setLocationState("idle");
+    setLocationMessage("");
+    requestAnimationFrame(() => locationRef.current?.focus());
+  }
+
   function focusField(field: LogWinField) {
-    const target = { reflection: reflectionRef, category: categoryRef, location: locationRef }[field];
+    const target = { reflection: reflectionRef, category: categoryRef }[field];
     target.current?.focus();
   }
 
@@ -165,7 +192,7 @@ export default function LogWinDialog() {
     event.preventDefault();
     if (submittingRef.current || savedWin) return;
 
-    setTouched({ reflection: true, category: true, location: true });
+    setTouched({ reflection: true, category: true });
     const invalid = firstInvalidField(errors);
     if (invalid) {
       focusField(invalid);
@@ -182,11 +209,11 @@ export default function LogWinDialog() {
         body: JSON.stringify({
           reflection: draft.reflection,
           category: draft.category,
-          latitude: draft.location?.latitude,
-          longitude: draft.location?.longitude,
+          ...(draft.location ?? {}),
         }),
       });
       if (response.status === 201) {
+        savedRef.current = true;
         if (!photo) {
           finish();
           return;
@@ -214,7 +241,6 @@ export default function LogWinDialog() {
 
   const reflectionError = shown("reflection");
   const categoryError = shown("category");
-  const locationError = shown("location");
 
   return (
     <>
@@ -354,7 +380,7 @@ export default function LogWinDialog() {
               </div>
 
               <div className="flex flex-col gap-1">
-                <span className="text-xs font-bold uppercase tracking-[0.08em] text-[#556251]">Location</span>
+                <span className="text-xs font-bold uppercase tracking-[0.08em] text-[#556251]">Location · optional</span>
                 {locationState === "locating" || (draft.location && locationState !== "error") ? (
                   <div className="flex min-h-11 flex-wrap items-center justify-between gap-3 rounded-full border border-[#5e6b5a]/60 bg-[#e9f0e2] py-0.5 pl-3 pr-1">
                     <span className="flex items-center gap-2 text-[15px] font-semibold text-[#2b4a27]">
@@ -372,15 +398,25 @@ export default function LogWinDialog() {
                       </span>
                     </span>
                     {draft.location && (
-                      <button
-                        type="button"
-                        ref={locationRef}
-                        onClick={locate}
-                        disabled={locationState === "locating"}
-                        className="cursor-pointer disabled:cursor-not-allowed min-h-9 rounded-full px-3.5 text-sm font-semibold text-[#2b4a27] underline underline-offset-[3px] disabled:opacity-60"
-                      >
-                        Update location
-                      </button>
+                      <span className="flex">
+                        <button
+                          type="button"
+                          ref={locationRef}
+                          onClick={locate}
+                          disabled={locationState === "locating"}
+                          className="cursor-pointer disabled:cursor-not-allowed min-h-9 rounded-full px-3.5 text-sm font-semibold text-[#2b4a27] underline underline-offset-[3px] disabled:opacity-60"
+                        >
+                          Update location
+                        </button>
+                        <button
+                          type="button"
+                          onClick={removeLocation}
+                          disabled={locationState === "locating"}
+                          className="cursor-pointer disabled:cursor-not-allowed min-h-9 rounded-full px-3.5 text-sm font-semibold text-[#2b4a27] underline underline-offset-[3px] disabled:opacity-60"
+                        >
+                          Remove location
+                        </button>
+                      </span>
                     )}
                   </div>
                 ) : (
@@ -396,7 +432,7 @@ export default function LogWinDialog() {
                         <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" />
                         <circle cx="12" cy="10" r="2.4" />
                       </svg>
-                      {locationState === "error" ? "Try again" : "Use my location"}
+                      {locationState === "error" ? "Try again" : "Add location"}
                     </button>
                     {locationState === "error" && (
                       <p id={`${ids}-location-info`} className="text-[13px] text-[#556251]">
@@ -404,9 +440,6 @@ export default function LogWinDialog() {
                       </p>
                     )}
                   </>
-                )}
-                {locationError && locationState !== "error" && (
-                  <p className="text-sm text-red-600">{locationError}</p>
                 )}
               </div>
 
