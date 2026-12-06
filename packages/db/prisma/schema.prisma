@@ -22,6 +22,7 @@ model User {
   updatedAt DateTime @updatedAt
   emailVerified Boolean @default(false)
   image     String?
+  profilePhotoBlobKey String?
 
   wins      Win[]
   sessions  Session[]
