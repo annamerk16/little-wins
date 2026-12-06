@@ -34,10 +34,12 @@ describe("validateDraft", () => {
     expect(validateDraft({ ...valid, reflection: `  ${"a".repeat(500)}  ` })).toEqual({});
   });
 
-  it("requires a category and a location", () => {
-    const errors = validateDraft({ ...valid, category: "", location: null });
-    expect(errors.category).toBe("Pick a category");
-    expect(errors.location).toBe("Add your location");
+  it("requires a category", () => {
+    expect(validateDraft({ ...valid, category: "" })).toEqual({ category: "Pick a category" });
+  });
+
+  it("accepts a draft without a location", () => {
+    expect(validateDraft({ ...valid, location: null })).toEqual({});
   });
 });
 
@@ -47,8 +49,8 @@ describe("firstInvalidField", () => {
   });
 
   it("returns fields in form order", () => {
-    expect(firstInvalidField({ location: "x", category: "y" })).toBe("category");
-    expect(firstInvalidField({ location: "x", reflection: "z" })).toBe("reflection");
+    expect(firstInvalidField({ category: "y" })).toBe("category");
+    expect(firstInvalidField({ category: "y", reflection: "z" })).toBe("reflection");
   });
 });
 

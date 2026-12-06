@@ -1,13 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { AuthUnavailableError, currentUserId } from "#auth";
 import { mutationOriginAllowed } from "#auth/http";
-import { attachWinPhoto, getWinPhoto, MAX_WIN_PHOTO_BYTES, WinPhoto, winPhotoFormat } from "#domain";
+import { attachWinPhoto, getWinPhoto, winPhotoFormat } from "#domain";
 import { downloadAttachment, uploadAttachment } from "#services";
 import { log } from "#log";
+import { readPhotoUpload } from "../../../photo-upload";
 
 type Context = { params: Promise<{ id: string }> };
 
-const MAX_MULTIPART_BYTES = MAX_WIN_PHOTO_BYTES + 64 * 1024;
 const STORAGE_TIMEOUT_MS = 15_000;
 const PRIVATE_HEADERS = { "Cache-Control": "private, no-store" };
 
@@ -21,36 +21,9 @@ function storageError(err: unknown, method: "GET" | "PUT") {
 }
 
 async function parsePhoto(request: Request) {
-  const contentType = request.headers.get("content-type");
-  if (!request.body || !contentType?.toLowerCase().startsWith("multipart/form-data;")) {
-    return errorResponse(400, "INVALID_PHOTO", "Select one photo to upload.");
-  }
-
-  let bytes = 0;
-  const body = request.body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
-    transform(chunk, controller) {
-      bytes += chunk.byteLength;
-      if (bytes > MAX_MULTIPART_BYTES) throw new Error("Photo request too large");
-      controller.enqueue(chunk);
-    },
-  }));
-
-  let form: FormData;
-  try {
-    form = await new Response(body, { headers: { "Content-Type": contentType } }).formData();
-  } catch {
-    return errorResponse(400, "INVALID_PHOTO", bytes > MAX_MULTIPART_BYTES
-      ? "Choose a photo up to 5 MiB."
-      : "Select one photo to upload.");
-  }
-
-  const fields = Array.from(form.entries());
-  const parsed = WinPhoto.safeParse(fields.length === 1 && fields[0][0] === "photo" ? fields[0][1] : null);
-  if (!parsed.success) {
-    return errorResponse(400, "INVALID_PHOTO", parsed.error.issues[0].message);
-  }
-
-  const data = await parsed.data.arrayBuffer();
+  const photo = await readPhotoUpload(request);
+  if (!photo.data) return errorResponse(400, "INVALID_PHOTO", photo.error);
+  const { data } = photo;
   const format = winPhotoFormat(data);
   if (!format) return errorResponse(400, "INVALID_PHOTO", "Choose a JPEG, PNG, or WebP photo.");
   return { data, ...format };

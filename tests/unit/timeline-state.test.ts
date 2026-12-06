@@ -4,6 +4,7 @@ import {
   cancel,
   fail,
   initialTimelineState,
+  removeWin,
   succeed,
   type TimelineWin,
 } from "../../apps/web/components/timeline-state";
@@ -74,5 +75,23 @@ describe("timeline state", () => {
   it("cancel is a no-op outside loading", () => {
     const done = succeed(begin(initialTimelineState), 1, [win]);
     expect(cancel(done)).toBe(done);
+  });
+
+  it("a changed query supersedes the in-flight request; its late response is ignored", () => {
+    const first = begin(initialTimelineState);
+    const replaced = begin(first, true);
+    expect(replaced).toEqual({ status: "loading", requestId: 2 });
+    expect(succeed(replaced, first.requestId, [win])).toBe(replaced);
+    expect(fail(replaced, first.requestId)).toBe(replaced);
+    expect(succeed(replaced, replaced.requestId, [])).toMatchObject({ status: "success", wins: [] });
+  });
+
+  it("removes a deleted win from a loaded list and nothing else", () => {
+    const other = { ...win, id: "w2" };
+    const done = succeed(begin(initialTimelineState), 1, [win, other]);
+    expect(removeWin(done, win.id)).toMatchObject({ status: "success", wins: [other] });
+    expect(removeWin(done, "missing")).toBe(done);
+    const loading = begin(initialTimelineState);
+    expect(removeWin(loading, win.id)).toBe(loading);
   });
 });

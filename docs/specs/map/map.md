@@ -18,7 +18,7 @@ at a glance which parts of life the wins came from, and where.
 - `apps/web/components/map-data.ts` — pure shaping: which wins are plotted,
   the no-location count, legend counts, and same-spot grouping.
 - `apps/web/components/category-colors.ts` — the one category → color
-  mapping, shared with any other screen that colors by category.
+  mapping, also used by the [profile](../profile/profile.md) recap chart.
 - `tests/unit/map-data.test.ts` — shaping and color tests.
 - Existing `GET /api/wins` ([list.md](../wins/list.md)); no new API.
 

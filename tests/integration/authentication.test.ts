@@ -336,7 +336,7 @@ describe("GitHub protocol boundary with real OAuth state and persistence", () =>
     expect(result.response.headers.get("location")).toContain("/login");
   }, 30000);
 
-  it.each(["/timeline", "/map", "/recap", "/profile"])("returns GitHub sign-in to the private %s screen", async (returnTo) => {
+  it.each(["/timeline", "/map", "/profile"])("returns GitHub sign-in to the private %s screen", async (returnTo) => {
     const result = await githubFlow({ id: 456, email: "sidebar@example.com" }, { returnTo });
     expect(result.response.status).toBe(302);
     expect(result.response.headers.get("location")).toBe(`${baseURL}${returnTo}`);

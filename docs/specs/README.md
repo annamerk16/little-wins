@@ -53,7 +53,7 @@ store issue state. See [CONTRIBUTING](../../CONTRIBUTING.md) for the full arc.
 |---|---|---|---|
 | [list](wins/list.md) | feature | List the current user's wins, optionally filtered by category | 0009, 0003 |
 | [create](wins/create.md) | feature | Create a win with an optional photo and retry a failed upload | 0009, 0003, 0006, 0008 |
-| [timeline](wins/timeline.md) | feature | Timeline of the user's wins with loading, empty, and error states | 0009 |
+| [timeline](wins/timeline.md) | feature | The `/timeline` screen: vine timeline with log, filter, delete, and loading/empty/error states | 0009 |
 | [delete](wins/delete.md) | feature | Permanently delete one of the current user's wins | 0009, 0003 |
 
 ### Map (`map/`)
@@ -62,11 +62,17 @@ store issue state. See [CONTRIBUTING](../../CONTRIBUTING.md) for the full arc.
 |---|---|---|---|
 | [map](map/map.md) | feature | Map of the user's wins, one category-colored dot per located win, with legend and list alternative | 0009 |
 
+### Profile domain (`profile/`)
+
+| Doc | Type | What it covers | Key ADRs |
+|---|---|---|---|
+| [profile](profile/profile.md) | feature | Account details, profile picture, and wins recap | 0006, 0009 |
+
 ### Navigation (`navigation/`)
 
 | Doc | Type | What it covers | Key ADRs |
 |---|---|---|---|
-| [sidebar](navigation/sidebar.md) | feature | Sidebar linking timeline, map, recap, and profile; current-page marking | — |
+| [sidebar](navigation/sidebar.md) | feature | Sidebar linking timeline, map, and profile; current-page marking | — |
 
 Feature specs live under `docs/specs/<domain>/`, grouped by the domain they
 describe. In this template repo the `items/` domain is a worked demonstration;

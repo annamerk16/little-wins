@@ -3,7 +3,7 @@ import { safeReturnPath } from "../../packages/auth/src/config";
 
 describe("authentication return paths", () => {
   it("preserves every private screen, including the sidebar routes", () => {
-    for (const path of ["/", "/timeline", "/map", "/recap", "/profile", "/sandbox/timeline", "/sandbox/category-filter", "/sandbox/delete-confirm"]) {
+    for (const path of ["/", "/timeline", "/map", "/profile", "/sandbox/timeline", "/sandbox/category-filter", "/sandbox/delete-confirm", "/sandbox/log-win"]) {
       expect(safeReturnPath(path)).toBe(path);
     }
   });

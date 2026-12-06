@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 
 type Props = {
   winText: string;
@@ -8,6 +8,8 @@ type Props = {
 };
 
 export default function DeleteWinDialog({ winText, onConfirm }: Props) {
+  // Unique per instance: the timeline renders one dialog per card.
+  const ids = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -39,7 +41,7 @@ export default function DeleteWinDialog({ winText, onConfirm }: Props) {
       <button
         type="button"
         onClick={open}
-        className="rounded border border-red-300 px-3 py-1 text-sm text-red-700"
+        className="cursor-pointer min-h-9 rounded-full px-3 text-sm font-semibold text-[#556251] underline underline-offset-[3px] hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b4a27]"
       >
         Delete
         <span className="sr-only"> win: {winText}</span>
@@ -47,14 +49,15 @@ export default function DeleteWinDialog({ winText, onConfirm }: Props) {
 
       <dialog
         ref={dialogRef}
-        aria-labelledby="delete-title"
-        aria-describedby="delete-desc"
-        className="rounded-lg p-6 backdrop:bg-black/40"
+        aria-labelledby={`${ids}-title`}
+        aria-describedby={`${ids}-desc`}
+        onCancel={(event) => { if (pending) event.preventDefault(); }}
+        className="m-auto w-full max-w-md rounded-[22px] bg-[#fdfdfb] p-7 text-[#1e2b1b] shadow-[0_30px_60px_-20px_rgba(30,43,27,0.35)] backdrop:bg-[#1e2b1b]/45"
       >
-        <h2 id="delete-title" className="text-lg font-semibold">
+        <h2 id={`${ids}-title`} className="font-display text-2xl font-extrabold tracking-[-0.02em]">
           Delete this win?
         </h2>
-        <p id="delete-desc" className="mt-2 text-sm text-neutral-600">
+        <p id={`${ids}-desc`} className="mt-2 text-[15px] text-[#556251]">
           “{winText}” will be permanently deleted.
         </p>
 
@@ -64,13 +67,13 @@ export default function DeleteWinDialog({ winText, onConfirm }: Props) {
           </p>
         )}
 
-        <div className="mt-4 flex gap-2">
+        <div className="mt-6 flex justify-end gap-3">
           <button
             type="button"
             autoFocus
             onClick={close}
             disabled={pending}
-            className="rounded border border-neutral-300 px-3 py-1"
+            className="cursor-pointer min-h-11 rounded-full px-5 font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b4a27]"
           >
             Cancel
           </button>
@@ -78,7 +81,7 @@ export default function DeleteWinDialog({ winText, onConfirm }: Props) {
             type="button"
             onClick={confirm}
             disabled={pending}
-            className="rounded bg-red-600 px-3 py-1 text-white disabled:opacity-50"
+            className="cursor-pointer min-h-11 rounded-full bg-red-700 px-5 font-bold text-white disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
           >
             {pending ? "Deleting…" : "Delete"}
           </button>

@@ -19,9 +19,11 @@ export type TimelineState =
 
 export const initialTimelineState: TimelineState = { status: "idle", requestId: 0 };
 
-// Starts a request unless one is already in flight.
-export function begin(state: TimelineState): TimelineState {
-  if (state.status === "loading") return state;
+// Starts a request unless one is already in flight. `supersede` is for a
+// changed query (category, refresh): it replaces the in-flight request, whose
+// late response is then ignored. A repeated Retry never supersedes.
+export function begin(state: TimelineState, supersede = false): TimelineState {
+  if (state.status === "loading" && !supersede) return state;
   return { status: "loading", requestId: state.requestId + 1 };
 }
 
@@ -43,4 +45,10 @@ export function fail(state: TimelineState, requestId: number): TimelineState {
 export function cancel(state: TimelineState): TimelineState {
   if (state.status !== "loading") return state;
   return { status: "idle", requestId: state.requestId + 1 };
+}
+
+// Drops a deleted win from a loaded list; any other state is left as is.
+export function removeWin(state: TimelineState, id: string): TimelineState {
+  if (state.status !== "success" || !state.wins.some((win) => win.id === id)) return state;
+  return { ...state, wins: state.wins.filter((win) => win.id !== id) };
 }

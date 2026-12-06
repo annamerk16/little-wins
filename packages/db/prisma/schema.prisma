@@ -22,6 +22,7 @@ model User {
   updatedAt DateTime @updatedAt
   emailVerified Boolean @default(false)
   image     String?
+  profilePhotoBlobKey String?
 
   wins      Win[]
   sessions  Session[]
@@ -93,8 +94,8 @@ model Win {
   photoBlobKey String?
   reflection String
   category   Category
-  latitude   Float
-  longitude  Float
+  latitude   Float?
+  longitude  Float?
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
