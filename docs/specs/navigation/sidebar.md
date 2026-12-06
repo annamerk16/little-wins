@@ -23,7 +23,8 @@ which screen they are on.
 ## Behavior
 - `/timeline`, `/map`, and `/profile` require a verified session.
   Signed-out visitors are redirected to `/login` by the parent private layout
-  before the screen is shown. Signed-in visitors share its sign-out control.
+  before the screen is shown. Signed-in visitors share its sign-out control,
+  which sits above the content at the right edge of the same widened area.
   These three routes are allowed local login return paths; see
   [authentication](../authentication/sign-in.md).
 - The sidebar is a navigation landmark (`<nav aria-label="Main">`) with three
