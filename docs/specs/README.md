@@ -56,6 +56,12 @@ store issue state. See [CONTRIBUTING](../../CONTRIBUTING.md) for the full arc.
 | [timeline](wins/timeline.md) | feature | Timeline of the user's wins with loading, empty, and error states | 0009 |
 | [delete](wins/delete.md) | feature | Permanently delete one of the current user's wins | 0009, 0003 |
 
+### Map (`map/`)
+
+| Doc | Type | What it covers | Key ADRs |
+|---|---|---|---|
+| [map](map/map.md) | feature | Map of the user's wins, one category-colored dot per located win, with legend and list alternative | 0009 |
+
 ### Navigation (`navigation/`)
 
 | Doc | Type | What it covers | Key ADRs |
