@@ -2,6 +2,7 @@
 
 import type { ProfileDetails, WinsRecap } from "#domain";
 import Link from "next/link";
+import { CATEGORY_COLORS } from "./category-colors";
 import { Suspense, use, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b4a27]";
@@ -13,12 +14,8 @@ const surface = "rounded-[22px] border border-[#dce5d7] bg-[#fdfdfb] p-4 @min-[3
 const accountFields = "grid grid-cols-2 gap-3 sm:gap-4";
 type RecapCategory = WinsRecap["categories"][number]["category"];
 
-const categoryColors: Record<RecapCategory, string> = {
-  FITNESS: "#5c8050",
-  ACADEMIC: "#647d99",
-  CAREER: "#8a704f",
-  PERSONAL: "#946d7b",
-};
+// Same colors as the map, so a category looks the same everywhere.
+const categoryColors: Record<RecapCategory, string> = CATEGORY_COLORS;
 
 class ProfileRequestError extends Error {
   constructor(message: string, readonly status: number) {

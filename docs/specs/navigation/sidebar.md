@@ -15,15 +15,16 @@ which screen they are on.
   sidebar beside the page content. The group adds no URL segment.
 - `apps/web/app/(private)/(app)/timeline/page.tsx` — mounts the existing
   [timeline](../wins/timeline.md) component.
-- `apps/web/app/(private)/(app)/map/page.tsx` — placeholder page.
-- `apps/web/components/ComingSoon.tsx` — the placeholder body.
+- `apps/web/app/(private)/(app)/map/page.tsx` — mounts the
+  [map](../map/map.md) screen.
 - `apps/web/app/(private)/(app)/profile/page.tsx` — mounts the
   [profile](../profile/profile.md) screen.
 
 ## Behavior
 - `/timeline`, `/map`, and `/profile` require a verified session.
   Signed-out visitors are redirected to `/login` by the parent private layout
-  before the screen is shown. Signed-in visitors share its sign-out control.
+  before the screen is shown. Signed-in visitors share its sign-out control,
+  which sits above the content at the right edge of the same widened area.
   These three routes are allowed local login return paths; see
   [authentication](../authentication/sign-in.md).
 - The sidebar is a navigation landmark (`<nav aria-label="Main">`) with three
@@ -36,7 +37,6 @@ which screen they are on.
 - At widths of 640px and up, the sidebar is a fixed-width column on the
   left of the content. Below 640px, the same links render as a horizontal
   bar above the content; nothing is hidden behind a menu button.
-- Map renders a placeholder with the page's name as a heading and one line saying the screen is coming soon. It fetches no data.
 - The sidebar appears only on routes inside the `(app)` group. The homepage
   (`/`) redirects to `/timeline`, the app's home screen; `/sandbox/*` routes
   have no sidebar.
@@ -48,7 +48,7 @@ which screen they are on.
 |---|---|
 | Signed-out visit to any of the three routes | Redirect to `/login`; private screen is not shown |
 | Signed-in visit to `/timeline` | Sidebar and sign-out shown; Timeline marked current; wins load |
-| Signed-in visit to `/map` | Sidebar and sign-out shown; Map marked current; "coming soon" placeholder |
+| Signed-in visit to `/map` | Sidebar and sign-out shown; Map marked current; map of wins loads |
 | Click Profile from `/timeline` | Navigates to `/profile`; Profile becomes current |
 | Keyboard: Tab through private controls and sidebar | Sign-out and the three links are reachable, each with a visible outline |
 | Window 375px wide | Links shown in a horizontal bar above the content |
@@ -77,11 +77,10 @@ which screen they are on.
 - Styling follows the log-a-win dialog's design values (off-white surface,
   dark green active state) until the team settles on shared theme tokens.
 - No new dependencies; icons, if any, are inline SVG.
-- Placeholders contain no fake data, so they can't be mistaken for working
-  features.
 
 ## Out of scope
-- The real map screen gets its own spec when built.
+- The screens themselves — see [timeline](../wins/timeline.md),
+  [map](../map/map.md), and [profile](../profile/profile.md).
 - Sign-out mechanics and account switching — owned by
   [authentication](../authentication/sign-in.md); the shared private layout
   supplies the sign-out control.
