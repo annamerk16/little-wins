@@ -56,6 +56,12 @@ store issue state. See [CONTRIBUTING](../../CONTRIBUTING.md) for the full arc.
 | [timeline](wins/timeline.md) | feature | The `/timeline` screen: vine timeline with log, filter, delete, and loading/empty/error states | 0009 |
 | [delete](wins/delete.md) | feature | Permanently delete one of the current user's wins | 0009, 0003 |
 
+### Profile domain (`profile/`)
+
+| Doc | Type | What it covers | Key ADRs |
+|---|---|---|---|
+| [profile](profile/profile.md) | feature | Account details, profile picture, and wins recap | 0006, 0009 |
+
 ### Navigation (`navigation/`)
 
 | Doc | Type | What it covers | Key ADRs |

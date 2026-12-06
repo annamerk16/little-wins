@@ -3,6 +3,8 @@ import { z } from "zod";
 
 export { RegisterInput, LoginInput, validateAuthInput } from "./auth-input";
 export { MAX_WIN_PHOTO_BYTES, WinPhoto, winPhotoFormat } from "./win-photo";
+export { getProfile, getProfilePhoto, getWinsRecap, ProfileName, RecapTimeZone, setProfilePhoto, updateProfileName } from "./profile";
+export type { ProfileDetails, WinsRecap } from "./profile";
 
 // Authentication-only lookup; never grants access or attaches a credential.
 export async function registrationEmailExists(email: string) {

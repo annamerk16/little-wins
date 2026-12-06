@@ -219,7 +219,8 @@ reading or committing secrets or editing `.env` files.
 
 ## Out of scope
 
-Password recovery, email verification, profile/name/email/password editing,
+The [profile](../profile/profile.md) covers name and picture updates.
+Password recovery, email verification, email and password editing,
 account linking/merging/recovery, extra providers, MFA, roles, public landing
 pages, timeline/dialog integration, seed/startup fixes, deployment/proxy
 configuration, database resets, branch merges, pushes, and deployments.

@@ -15,10 +15,10 @@ which screen they are on.
   sidebar beside the page content. The group adds no URL segment.
 - `apps/web/app/(private)/(app)/timeline/page.tsx` — mounts the existing
   [timeline](../wins/timeline.md) component.
-- `apps/web/app/(private)/(app)/map/page.tsx` and
-  `apps/web/app/(private)/(app)/profile/page.tsx` — placeholder pages.
-- `apps/web/components/ComingSoon.tsx` — the placeholder body those pages
-  share.
+- `apps/web/app/(private)/(app)/map/page.tsx` — placeholder page.
+- `apps/web/components/ComingSoon.tsx` — the placeholder body.
+- `apps/web/app/(private)/(app)/profile/page.tsx` — mounts the
+  [profile](../profile/profile.md) screen.
 
 ## Behavior
 - `/timeline`, `/map`, and `/profile` require a verified session.
@@ -36,8 +36,7 @@ which screen they are on.
 - At widths of 640px and up, the sidebar is a fixed-width column on the
   left of the content. Below 640px, the same links render as a horizontal
   bar above the content; nothing is hidden behind a menu button.
-- Map and Profile render a placeholder: the page's name as a
-  heading and one line saying the screen is coming soon. They fetch no data.
+- Map renders a placeholder with the page's name as a heading and one line saying the screen is coming soon. It fetches no data.
 - The sidebar appears only on routes inside the `(app)` group. The homepage
   (`/`) redirects to `/timeline`, the app's home screen; `/sandbox/*` routes
   have no sidebar.
@@ -82,8 +81,7 @@ which screen they are on.
   features.
 
 ## Out of scope
-- The real map and profile screens — each gets its own spec when
-  built.
+- The real map screen gets its own spec when built.
 - Sign-out mechanics and account switching — owned by
   [authentication](../authentication/sign-in.md); the shared private layout
   supplies the sign-out control.
