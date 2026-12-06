@@ -122,5 +122,5 @@ server fails it says so and lets the user try again.
 ## Out of scope
 - Editing a win.
 - Infinite scroll or pagination.
-- Map and profile screens — placeholders today (see
-  [sidebar](../navigation/sidebar.md)).
+- Map screen — a placeholder today (see [sidebar](../navigation/sidebar.md)).
+- [Profile](../profile/profile.md) has its own spec.

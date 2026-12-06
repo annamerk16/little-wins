@@ -83,8 +83,9 @@ fail-closed without its signing secret/canonical URL. The password path needs
 no cloud account. Development and production use the same verified auth code,
 with neither a bypass nor a checked-in secret. Setup belongs in the auth
 package README and the authentication setup runbook, not in committed `.env`
-files. Password recovery, email verification, profile editing, and extra
-providers remain follow-up work.
+files. The app-owned [profile](profile/profile.md) uses the verified session
+for name and picture updates. Password recovery, email verification, and
+extra providers remain follow-up work.
 
 ## Verify
 

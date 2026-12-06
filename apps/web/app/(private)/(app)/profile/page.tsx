@@ -1,5 +1,5 @@
-import ComingSoon from "../../../../components/ComingSoon";
+import ProfileScreen from "../../../../components/ProfileScreen";
 
 export default function ProfilePage() {
-  return <ComingSoon title="Profile" />;
+  return <ProfileScreen />;
 }
