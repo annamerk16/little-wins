@@ -26,7 +26,7 @@ optional photo. A failed upload still leaves the reflection saved.
 ## Behavior
 
 `POST /api/wins` validates the JSON body, creates a win owned by the current user, and returns `{ win }` with status 201.
-The client may only send `reflection`, `category`, `latitude`, and `longitude`. Location is optional: send both coordinates or neither. Latitude must be between -90 and 90 and longitude between -180 and 180; one coordinate without the other is a 400 `VALIDATION`. A win without a location is stored with both coordinates `null`. Any other field, including `photoUrl`, is ignored. `id`, `userId`, and timestamps are set by the server; a photo is attached only through the photo endpoint below.
+The client may only send `reflection`, `category`, `latitude`, `longitude`, and `tags` (up to 5 friend ids to invite as collaborators; see [collaboration](collaboration.md)). Location is optional: send both coordinates or neither. Latitude must be between -90 and 90 and longitude between -180 and 180; one coordinate without the other is a 400 `VALIDATION`. A win without a location is stored with both coordinates `null`. Any other field, including `photoUrl`, is ignored. `id`, `userId`, and timestamps are set by the server; a photo is attached only through the photo endpoint below.
 Errors use `{ error: { code, message } }`.
 Authenticated writes require a matching Origin header; rejected origins get
 403 `BAD_ORIGIN`. Auth storage/configuration unavailability gets 503
@@ -45,7 +45,7 @@ The server accepts JPEG, PNG, or WebP signatures up to 5 MiB, uploads the bytes,
 saves the blob key on the win, and returns `204`. If the attachment already
 committed and the response was lost, a retry returns `204` with the photo intact.
 
-`GET /api/wins/:id/photo` serves the stored image to the owner. Win reads expose
+`GET /api/wins/:id/photo` serves the stored image to the owner and to friends who accepted a collaboration on the win. Win reads expose
 this route as `photoUrl` for a managed photo and `null` otherwise. A legacy `photoUrl`
 value stored on older wins is never returned, so no externally chosen image
 reaches the timeline.

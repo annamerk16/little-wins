@@ -14,7 +14,10 @@ Let users review their wins, optionally by category.
 
 ## Behavior
 
-`GET /api/wins` returns `{ wins }`, newest first, for the current user only.
+`GET /api/wins` returns `{ wins }`, newest first: the current user's own wins
+plus wins they accepted a [collaboration](collaboration.md) on. Each win has
+`mine` (whether they posted it) and `with` (display names of everyone else
+who shares it).
 Optional `category` must be `FITNESS`, `ACADEMIC`, `CAREER`, or `PERSONAL`.
 Errors use `{ error: { code, message } }`.
 

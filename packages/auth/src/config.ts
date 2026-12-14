@@ -59,7 +59,7 @@ export function createAuthentication(db: PrismaClient, env: AuthEnvironment) {
       window: 60,
       max: 100,
       customRules: {
-        "/sign-in/email": { window: 60, max: 5 },
+        "/sign-in/email": { window: 60, max: 10 },
         "/sign-up/email": { window: 60, max: 3 },
       },
     },
@@ -87,7 +87,7 @@ export async function verifiedSession(auth: Authentication, headers: Headers) {
 }
 
 const PRIVATE_PATHS = new Set([
-  "/", "/timeline", "/map", "/profile",
+  "/", "/timeline", "/map", "/profile", "/friends",
   "/sandbox/timeline", "/sandbox/category-filter", "/sandbox/delete-confirm", "/sandbox/log-win",
 ]);
 export function safeReturnPath(value: unknown): string {

@@ -281,6 +281,17 @@ function Recap({ recap }: { recap: WinsRecap }) {
           <dd className="font-display text-3xl font-extrabold leading-none tabular-nums text-[#284526]">{recap.winsThisMonth}</dd>
         </div>
       </dl>
+      {/* Individual vs. shared with friends (docs/specs/wins/collaboration.md). */}
+      <dl className="mt-3 grid grid-cols-2 divide-x divide-[#d5e2cf] rounded-xl bg-[#f6f0f3] px-3 py-3 @min-[30rem]:px-5">
+        <div className="flex flex-col-reverse gap-1 pr-2 @min-[30rem]:flex-row-reverse @min-[30rem]:items-baseline @min-[30rem]:justify-end @min-[30rem]:gap-3">
+          <dt className="text-sm font-semibold text-[#50634d]">Individual</dt>
+          <dd className="font-display text-3xl font-extrabold leading-none tabular-nums text-[#284526]">{recap.individualWins}</dd>
+        </div>
+        <div className="flex flex-col-reverse gap-1 pl-3 @min-[30rem]:flex-row-reverse @min-[30rem]:items-baseline @min-[30rem]:justify-end @min-[30rem]:gap-3 @min-[30rem]:pl-5">
+          <dt className="text-sm font-semibold text-[#50634d]">Collaborative</dt>
+          <dd className="font-display text-3xl font-extrabold leading-none tabular-nums text-[#284526]">{recap.collaborativeWins}</dd>
+        </div>
+      </dl>
       <div className="mt-5">
         <h3 className="mb-2 text-sm font-bold">All-time wins by category</h3>
         <CategoryChart recap={recap} />

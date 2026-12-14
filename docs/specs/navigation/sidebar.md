@@ -5,7 +5,7 @@ type: feature
 
 ## Why
 Users move between their timeline, the map of where their wins happened,
-and their profile without typing URLs, and can always tell
+their profile, and their friends without typing URLs, and can always tell
 which screen they are on.
 
 ## Where it lives
@@ -23,14 +23,15 @@ which screen they are on.
   [profile](../profile/profile.md) screen.
 
 ## Behavior
-- `/timeline`, `/map`, and `/profile` require a verified session.
+- `/timeline`, `/map`, `/profile`, and `/friends` require a verified session.
   Signed-out visitors are redirected to `/login` by the parent private layout
   before the screen is shown.
-  These three routes are allowed local login return paths; see
+  These four routes are allowed local login return paths; see
   [authentication](../authentication/sign-in.md).
-- The sidebar is a navigation landmark (`<nav aria-label="Main">`) with three
+- The sidebar is a navigation landmark (`<nav aria-label="Main">`) with four
   links, in this order: Timeline (`/timeline`), Map (`/map`), Profile
-  (`/profile`).
+  (`/profile`), Friends (`/friends`). Friends shows a badge with the number
+  of pending requests and invites ([friends](../friends/friends.md)).
 - Sign out is the last item in the sidebar, after the links and outside the
   navigation landmark (it is an action, not a destination). On wide screens
   a divider separates it from the links; on narrow screens it sits at the
@@ -51,19 +52,19 @@ which screen they are on.
 ## Examples
 | State / input | Behavior |
 |---|---|
-| Signed-out visit to any of the three routes | Redirect to `/login`; private screen is not shown |
+| Signed-out visit to any of the four routes | Redirect to `/login`; private screen is not shown |
 | Signed-in visit to `/timeline` | Sidebar and sign-out shown; Timeline marked current; wins load |
 | Signed-in visit to `/map` | Sidebar and sign-out shown; Map marked current; map of wins loads |
 | Click Profile from `/timeline` | Navigates to `/profile`; Profile becomes current |
-| Keyboard: Tab through the sidebar | The three links, then Sign out, each with a visible outline |
+| Keyboard: Tab through the sidebar | The four links, then Sign out, each with a visible outline |
 | Window 375px wide | Links shown in a horizontal bar above the content |
 | Signed-in visit to `/` | Redirect to `/timeline` |
 | Visit `/settings` | 404, no sidebar |
 
 ## Verify
 - `pnpm test`, `pnpm typecheck`, and `pnpm build` pass; the build output
-  lists `/timeline`, `/map`, and `/profile`.
-- Verify all three routes redirect to `/login` without a session or after
+  lists `/timeline`, `/map`, `/profile`, and `/friends`.
+- Verify all four routes redirect to `/login` without a session or after
   logout. Sign in with each as `returnTo` and confirm the selected screen.
 - With the local app running and a valid session, visit each route and check exactly
   one link is marked current.

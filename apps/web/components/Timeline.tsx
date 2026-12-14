@@ -183,6 +183,10 @@ export default function Timeline({ category = "", refreshKey = 0, onLogWin }: Pr
   );
 }
 
+function formatNames(names: string[]) {
+  return new Intl.ListFormat(undefined, { style: "long", type: "conjunction" }).format(names);
+}
+
 function VineEntry({ win, index, count, onDelete }: {
   win: TimelineWin;
   index: number;
@@ -250,12 +254,21 @@ function VineEntry({ win, index, count, onDelete }: {
               <CategoryIcon category={win.category} />
               {label}
             </span>
-            <DeleteWinDialog winText={win.reflection} onConfirm={onDelete} />
+            {/* Only the poster can delete a shared win. */}
+            {win.mine !== false && <DeleteWinDialog winText={win.reflection} onConfirm={onDelete} />}
           </div>
           {win.photoUrl && (
             <img src={win.photoUrl} alt="" className="max-h-60 w-full rounded-[14px] object-cover" />
           )}
           <p className="text-[17px] leading-7">{win.reflection}</p>
+          {win.with && win.with.length > 0 && (
+            <p className="flex items-center gap-1.5 text-sm font-semibold text-[#2b4a27]">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="9" cy="8" r="3.2" /><path d="M3.5 19a5.5 5.5 0 0 1 11 0" /><circle cx="17" cy="9" r="2.6" /><path d="M15.5 14.2A4.6 4.6 0 0 1 21 18.6" />
+              </svg>
+              with {formatNames(win.with)}
+            </p>
+          )}
           <time dateTime={win.createdAt} className="block text-[13px] text-[#556251] lg:sr-only">
             {date.toLocaleDateString(undefined, { dateStyle: "medium" })}
           </time>
