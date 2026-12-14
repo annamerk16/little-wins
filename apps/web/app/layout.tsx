@@ -8,8 +8,8 @@ const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree" });
 const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage" });
 
 export const metadata: Metadata = {
-  title: "Starter Skeleton",
-  description: "C12 Fall 2026 — every layer exists; the weeks make them deep.",
+  title: "Little Wins",
+  description: "Log your little wins and see where they happened.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

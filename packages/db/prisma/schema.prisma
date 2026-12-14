@@ -27,6 +27,9 @@ model User {
   wins      Win[]
   sessions  Session[]
   accounts  Account[]
+  sentFriendRequests     FriendRequest[]   @relation("FriendRequestFrom")
+  receivedFriendRequests FriendRequest[]   @relation("FriendRequestTo")
+  collaborations         WinCollaborator[]
 }
 
 model Session {
@@ -101,4 +104,45 @@ model Win {
 
   userId     String
   user       User     @relation(fields: [userId], references: [id])
+  collaborators WinCollaborator[]
+}
+
+enum FriendRequestStatus {
+  PENDING
+  ACCEPTED
+}
+
+enum CollaborationStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+// One row per pair of users (unordered uniqueness is an expression index in
+// migration 0006). PENDING is a request; ACCEPTED is the friendship.
+model FriendRequest {
+  id          String              @id @default(uuid())
+  fromUserId  String
+  toUserId    String
+  status      FriendRequestStatus @default(PENDING)
+  createdAt   DateTime            @default(now())
+  respondedAt DateTime?
+  fromUser    User @relation("FriendRequestFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
+  toUser      User @relation("FriendRequestTo", fields: [toUserId], references: [id], onDelete: Cascade)
+
+  @@index([toUserId, status])
+  @@index([fromUserId, status])
+}
+
+model WinCollaborator {
+  winId       String
+  userId      String
+  status      CollaborationStatus @default(PENDING)
+  createdAt   DateTime            @default(now())
+  respondedAt DateTime?
+  win         Win  @relation(fields: [winId], references: [id], onDelete: Cascade)
+  user        User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([winId, userId])
+  @@index([userId, status])
 }

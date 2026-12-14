@@ -57,7 +57,7 @@ same 401 `INVALID_CREDENTIALS` message: "Email or password is incorrect."
 Comparable password-hash work covers unknown/missing-credential paths;
 no response or public log reveals whether an account exists.
 
-Password login is limited to five requests per 60 seconds per endpoint
+Password login is limited to ten requests per 60 seconds per endpoint
 bucket, including failures and successes. Registration is limited to three
 per 60 seconds. The library limiter is enabled in every environment, uses
 shared database storage, and returns 429 `RATE_LIMITED` with `Retry-After`.
@@ -95,7 +95,7 @@ expired, revoked, missing, and deleted-user sessions authenticate nobody.
 Development headers and identity flags cannot override the result. Auth
 storage outages produce a safe service error rather than a fabricated login.
 
-`/`, `/timeline`, `/map`, `/profile`, sandbox pages, and other
+`/`, `/timeline`, `/map`, `/profile`, `/friends`, sandbox pages, and other
 private pages check the session on the server
 and redirect signed-out users to `/login` with the requested page as an
 allowlisted local return path, so signing in returns to that page. Both direct

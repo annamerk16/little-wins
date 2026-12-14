@@ -3,7 +3,9 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
-export default function SignOutButton() {
+const DEFAULT_CLASS = "rounded border px-3 py-2";
+
+export default function SignOutButton({ className = DEFAULT_CLASS }: { className?: string }) {
   const router = useRouter();
   const busy = useRef(false);
   const [pending, setPending] = useState(false);
@@ -26,7 +28,7 @@ export default function SignOutButton() {
   }
   return (
     <div>
-      <button type="button" onClick={() => void signOut()} disabled={pending} className="rounded border px-3 py-2">
+      <button type="button" onClick={() => void signOut()} disabled={pending} className={className}>
         {pending ? "Signing out…" : "Sign out"}
       </button>
       {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}

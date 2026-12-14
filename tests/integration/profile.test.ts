@@ -153,7 +153,7 @@ describe("profile", () => {
     const empty = await recap.GET(request("/recap"));
     expect(empty.status).toBe(200);
     expect(await empty.json()).toEqual({
-      totalWins: 0, winsThisMonth: 0,
+      totalWins: 0, winsThisMonth: 0, individualWins: 0, collaborativeWins: 0,
       categories: ["FITNESS", "ACADEMIC", "CAREER", "PERSONAL"].map((category) => ({ category, count: 0, percentage: 0 })),
     });
 
@@ -165,7 +165,7 @@ describe("profile", () => {
     ] });
     const now = new Date("2026-12-04T15:00:00Z");
     expect(await domain.getWinsRecap(owner, "America/New_York", now)).toEqual({
-      totalWins: 4, winsThisMonth: 2,
+      totalWins: 4, winsThisMonth: 2, individualWins: 4, collaborativeWins: 0,
       categories: [
         { category: "FITNESS", count: 3, percentage: 75 }, { category: "ACADEMIC", count: 0, percentage: 0 },
         { category: "CAREER", count: 0, percentage: 0 }, { category: "PERSONAL", count: 1, percentage: 25 },

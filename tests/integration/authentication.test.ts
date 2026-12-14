@@ -174,12 +174,12 @@ describe("real password authentication and database sessions", () => {
 
   it("enforces the shared database limiter across instances, spoofed IPs, concurrency, and window expiry", async () => {
     const other = createAuthentication(db, env);
-    const responses = await Promise.all(Array.from({ length: 12 }, (_, index) => call(
+    const responses = await Promise.all(Array.from({ length: 15 }, (_, index) => call(
       "/sign-in/email", { email: "missing@example.com", password }, "", index % 2 ? other : auth, env,
       { "x-forwarded-for": `192.0.2.${index}`, "x-real-ip": `192.0.2.${index}` },
     )));
-    expect(responses.filter((r) => r.status === 401)).toHaveLength(5);
-    expect(responses.filter((r) => r.status === 429)).toHaveLength(7);
+    expect(responses.filter((r) => r.status === 401)).toHaveLength(10);
+    expect(responses.filter((r) => r.status === 429)).toHaveLength(5);
     const limited = responses.find((r) => r.status === 429)!;
     expect(Number(limited.headers.get("retry-after"))).toBeGreaterThan(0);
     expect((await limited.json()).error.code).toBe("RATE_LIMITED");

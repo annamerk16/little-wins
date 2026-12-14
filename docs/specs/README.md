@@ -55,6 +55,7 @@ store issue state. See [CONTRIBUTING](../../CONTRIBUTING.md) for the full arc.
 | [create](wins/create.md) | feature | Create a win with an optional photo and retry a failed upload | 0009, 0003, 0006, 0008 |
 | [timeline](wins/timeline.md) | feature | The `/timeline` screen: vine timeline with log, filter, delete, and loading/empty/error states | 0009 |
 | [delete](wins/delete.md) | feature | Permanently delete one of the current user's wins | 0009, 0003 |
+| [collaboration](wins/collaboration.md) | feature | Tag friends on a win; accepted wins show on both timelines and count as collaborative | 0009 |
 
 ### Map (`map/`)
 
@@ -67,6 +68,12 @@ store issue state. See [CONTRIBUTING](../../CONTRIBUTING.md) for the full arc.
 | Doc | Type | What it covers | Key ADRs |
 |---|---|---|---|
 | [profile](profile/profile.md) | feature | Account details, profile picture, and wins recap | 0006, 0009 |
+
+### Friends (`friends/`)
+
+| Doc | Type | What it covers | Key ADRs |
+|---|---|---|---|
+| [friends](friends/friends.md) | feature | Add friends by email with mutual acceptance; Requests inbox and sidebar badge | 0009 |
 
 ### Navigation (`navigation/`)
 

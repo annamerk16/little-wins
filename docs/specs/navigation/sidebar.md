@@ -5,12 +5,14 @@ type: feature
 
 ## Why
 Users move between their timeline, the map of where their wins happened,
-and their profile without typing URLs, and can always tell
+their profile, and their friends without typing URLs, and can always tell
 which screen they are on.
 
 ## Where it lives
 - `apps/web/components/Sidebar.tsx` — client component; the navigation
-  links and current-page marking.
+  links, current-page marking, and the sign-out button.
+- `apps/web/app/(private)/sandbox/layout.tsx` — gives the sidebar-less
+  sandbox pages their own sign-out button.
 - `apps/web/app/(private)/(app)/layout.tsx` — route-group layout that renders the
   sidebar beside the page content. The group adds no URL segment.
 - `apps/web/app/(private)/(app)/timeline/page.tsx` — mounts the existing
@@ -21,15 +23,19 @@ which screen they are on.
   [profile](../profile/profile.md) screen.
 
 ## Behavior
-- `/timeline`, `/map`, and `/profile` require a verified session.
+- `/timeline`, `/map`, `/profile`, and `/friends` require a verified session.
   Signed-out visitors are redirected to `/login` by the parent private layout
-  before the screen is shown. Signed-in visitors share its sign-out control,
-  which sits above the content at the right edge of the same widened area.
-  These three routes are allowed local login return paths; see
+  before the screen is shown.
+  These four routes are allowed local login return paths; see
   [authentication](../authentication/sign-in.md).
-- The sidebar is a navigation landmark (`<nav aria-label="Main">`) with three
+- The sidebar is a navigation landmark (`<nav aria-label="Main">`) with four
   links, in this order: Timeline (`/timeline`), Map (`/map`), Profile
-  (`/profile`).
+  (`/profile`), Friends (`/friends`). Friends shows a badge with the number
+  of pending requests and invites ([friends](../friends/friends.md)).
+- Sign out is the last item in the sidebar, after the links and outside the
+  navigation landmark (it is an action, not a destination). On wide screens
+  a divider separates it from the links; on narrow screens it sits at the
+  end of the horizontal bar.
 - The link for the current route carries `aria-current="page"` and a
   distinct visual style; no other link does.
 - Links are ordinary anchors (Next.js `Link`): they work with Tab and Enter,
@@ -46,23 +52,24 @@ which screen they are on.
 ## Examples
 | State / input | Behavior |
 |---|---|
-| Signed-out visit to any of the three routes | Redirect to `/login`; private screen is not shown |
+| Signed-out visit to any of the four routes | Redirect to `/login`; private screen is not shown |
 | Signed-in visit to `/timeline` | Sidebar and sign-out shown; Timeline marked current; wins load |
 | Signed-in visit to `/map` | Sidebar and sign-out shown; Map marked current; map of wins loads |
 | Click Profile from `/timeline` | Navigates to `/profile`; Profile becomes current |
-| Keyboard: Tab through private controls and sidebar | Sign-out and the three links are reachable, each with a visible outline |
+| Keyboard: Tab through the sidebar | The four links, then Sign out, each with a visible outline |
 | Window 375px wide | Links shown in a horizontal bar above the content |
 | Signed-in visit to `/` | Redirect to `/timeline` |
 | Visit `/settings` | 404, no sidebar |
 
 ## Verify
 - `pnpm test`, `pnpm typecheck`, and `pnpm build` pass; the build output
-  lists `/timeline`, `/map`, and `/profile`.
-- Verify all three routes redirect to `/login` without a session or after
+  lists `/timeline`, `/map`, `/profile`, and `/friends`.
+- Verify all four routes redirect to `/login` without a session or after
   logout. Sign in with each as `returnTo` and confirm the selected screen.
 - With the local app running and a valid session, visit each route and check exactly
   one link is marked current.
-- Keyboard-only pass: Tab through the sidebar, press Enter on each link.
+- Keyboard-only pass: Tab through the sidebar, press Enter on each link;
+  Sign out comes last and signs out.
 - Narrow the window below 640px: the links move to a top bar and stay
   usable.
 - Screen reader: the sidebar is announced as "Main, navigation" and the
@@ -82,5 +89,5 @@ which screen they are on.
 - The screens themselves — see [timeline](../wins/timeline.md),
   [map](../map/map.md), and [profile](../profile/profile.md).
 - Sign-out mechanics and account switching — owned by
-  [authentication](../authentication/sign-in.md); the shared private layout
-  supplies the sign-out control.
+  [authentication](../authentication/sign-in.md); the sidebar only places
+  the sign-out button.

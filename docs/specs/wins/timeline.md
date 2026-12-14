@@ -36,8 +36,10 @@ server fails it says so and lets the user try again.
   ordered list along a vertical vine. Each entry has a node on the vine, a
   short branch to its card, and a card with the category (icon and label), the
   photo when `photoUrl` is set (empty `alt`; the reflection carries the
-  meaning), the reflection, the created date in the viewer's locale, and a
-  Delete button.
+  meaning), the reflection, a "with Name" line on
+  [shared wins](collaboration.md), the created date in the viewer's locale,
+  and a Delete button on wins the user posted (a friend's shared win has
+  none).
   - From 1024px wide, cards alternate left and right of a central vine that
     sways toward each card, with the date as a pill on the opposite side.
     Below 1024px the vine runs down the left and every card sits to its right,

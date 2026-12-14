@@ -15,8 +15,9 @@ without refetching or filtering the full list.
 
 ## Behavior
 
-`GET /api/wins/:id` returns `{ win }` for the current user's win with that id.
-A win that doesn't exist, or belongs to another user, returns 404 — the two
+`GET /api/wins/:id` returns `{ win }` for a win the current user posted or
+accepted a [collaboration](collaboration.md) on. A win that doesn't exist, or
+that they can't see, returns 404 — the two
 cases are indistinguishable to the caller (see [web.md](../web.md)).
 Errors use `{ error: { code, message } }`.
 

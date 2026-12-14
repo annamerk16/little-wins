@@ -9,6 +9,10 @@ export type TimelineWin = {
   category: string;
   photoUrl: string | null;
   createdAt: string;
+  // Shared wins (docs/specs/wins/collaboration.md): false when a friend posted it.
+  mine?: boolean;
+  // Everyone else who shares the win, by display name.
+  with?: string[];
 };
 
 export type TimelineState =

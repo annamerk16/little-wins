@@ -1,6 +1,6 @@
 import { AuthUnavailableError, currentUserId } from "@project/auth";
 import { mutationOriginAllowed } from "#auth/http";
-import { categorySchema, listWins, CreateWin, createWin } from "@project/domain";
+import { categorySchema, listWins, CreateWin, createWin, NotFriendsError } from "@project/domain";
 import { log } from "@project/log";
 
 function errorResponse(status: number, code: string, message: string) {
@@ -53,6 +53,7 @@ export async function POST(request: Request) {
     const win = await createWin({ userId, ...parsed.data });
     return Response.json({ win }, { status: 201 });
   } catch (err) {
+    if (err instanceof NotFriendsError) return errorResponse(400, "VALIDATION", err.message);
     if (err instanceof AuthUnavailableError) return errorResponse(503, "AUTH_UNAVAILABLE", "Authentication is temporarily unavailable");
     log.error({ err, route: "POST /api/wins" }, "Failed to create win");
     return errorResponse(500, "INTERNAL_ERROR", "Unable to create win");
