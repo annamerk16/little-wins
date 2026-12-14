@@ -47,6 +47,7 @@ People can personalize their profile and see how their wins add up over time.
 - The name uses the existing user record. The app stores its own picture key separately from the auth provider's image field so profile updates do not depend on provider data. The web app uses the workspace’s existing Sharp version to check that an uploaded image decodes before replacing the saved picture. The pixel limit bounds decoding work.
 - Images use private Azure Blob Storage or Azurite and are served through the authenticated profile endpoint. A replacement becomes visible after the upload and pointer update succeed. Removal clears the pointer and ends access through the app. Superseded and detached blobs follow the existing storage retention behavior. See [storage](../storage.md) and [ADR-0006](../../adr/0006-blob-storage.md).
 - Each category percentage is rounded independently, so displayed percentages can sum to 99% or 101%. The four category labels come from the wins category set. See [category filter](../wins/category-filter.md).
+- The donut and legend use the shared category colors in `apps/web/components/category-colors.ts`, so each category has the same color here as on the [map](../map/map.md).
 
 ## Out of scope
 
